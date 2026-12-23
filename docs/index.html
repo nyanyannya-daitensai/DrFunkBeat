@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V版ドクター＝ファンクビート 公式サイト｜大天才チャンネル</title>
+  <meta name="description" content="V版ドクター＝ファンクビートの配信予定、これまでのハイライト、歌や朗読の動画をまとめてチェック。">
+  <meta name="theme-color" content="#101112">
+  <meta property="og:title" content="V版ドクター＝ファンクビート 公式サイト">
+  <meta property="og:description" content="次の配信予定と大天才チャンネルのハイライト・動画一覧">
+  <link rel="icon" href="assets/bolt.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="events.js"></script>
+  <script defer src="highlights.js"></script>
+  <script defer src="feed.js"></script>
+  <script defer src="schedule.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="yt" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M1 7Q1 4 5 4Q12 3 19 4Q23 4 23 7Q24 12 23 17Q23 20 19 20Q12 21 5 20Q1 20 1 17Q0 12 1 7M10 8v8l7-4Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path stroke-linejoin="round" stroke-linecap="round" d="M12 2v2m-7 7a7 7 0 0 1 14 0c0 3 1 5 2 6H3c1-1 2-3 2-6zm5 9a2.5 2.5 0 0 0 4 0"/></symbol>
+    <symbol id="wave" viewBox="0 0 70 24"><path d="M0 13h15l4-6 4 10 5-16 7 22 5-14 4 7 3-3h23"/></symbol>
+  </svg>
+  <header class="wrap">
+    <h1><a class="brand" href="#top"><img alt="" width="44" height="44" src="assets/bolt.svg"><span>DR. FUNKBEAT<small>V版ドクター＝ファンクビート</small></span></a></h1>
+    <nav aria-label="ページ内">
+      <a href="#schedule">活動予定</a><a href="#highlights">ハイライト</a><a href="#movies">動画</a>
+    </nav>
+    <a class="channel" href="https://www.youtube.com/@DrFunkBeat"><svg><use href="#yt"/></svg>YouTube<svg class="icon"><use href="#arrow"/></svg></a>
+  </header>
+  <main>
+    <section id="schedule" aria-label="活動予定">
+      <div id="today"></div>
+      <div class="billboard">
+        <div class="wrap hero">
+          <div class="art" aria-hidden="true"><div class="disc"></div><img src="assets/doctor.webp" fetchpriority="high" alt=""><b>✦</b><i>✦</i></div>
+          <div id="next"></div>
+        </div>
+      </div>
+      <div class="wrap" id="later"></div>
+      <noscript>予定と動画の表示には JavaScript を有効にしてください。<a href="https://www.youtube.com/@DrFunkBeat/streams">YouTubeの配信一覧へ</a></noscript>
+    </section>
+    <section id="highlights" class="wrap shelf">
+      <div class="heading"><h2>HIGHLIGHTS</h2><span>これまでのハイライト</span>
+        <div class="browse">
+          <button aria-label="前のハイライト" data-dir="-1">←</button><button aria-label="次のハイライト" data-dir="1">→</button>
+        </div>
+      </div>
+      <div class="reel" tabindex="0" aria-label="配信のハイライト"></div>
+    </section>
+    <section id="movies" class="wrap shelf">
+      <div class="heading"><h2>VIDEOS</h2><span>動画</span></div>
+      <div class="filters" role="group" aria-label="動画の種類">
+        <button data-group="videos" aria-pressed="true">動画</button>
+        <button data-group="shorts" aria-pressed="false">ショート</button>
+        <button data-group="streams" aria-pressed="false">配信アーカイブ</button>
+      </div>
+      <div id="grid"></div>
+      <a class="more" href="https://www.youtube.com/@DrFunkBeat/videos">YouTubeでもっと見る <svg class="icon"><use href="#arrow"/></svg></a>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="#top">DR. FUNKBEAT ↑</a>
+    <a href="https://x.com/neko_nekokan">X</a>
+    <a href="https://nyanyannya-daitensai.github.io/Namarihime/">鉛姫シリーズ</a>
+    <a href="https://www.youtube.com/@nyanyannya">nyanyannya</a>
+  </footer>
+</body>
+</html>
