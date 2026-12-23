@@ -1,0 +1,94 @@
+name: Update and publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      snapshot: ${{ steps.diff.outputs.snapshot }}
+      original: ${{ steps.diff.outputs.original }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test test.mjs
+      - name: Fetch public listings
+        run: |
+          if ! (pipx install yt-dlp && node sync.mjs); then
+            if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then exit 1; fi
+            echo "::warning::YouTube unavailable. Deploying the checked-in feed."
+          fi
+      - id: diff
+        env:
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          # 月初の取得成功時のみ、復旧用データを更新する。失敗時は次の同期で再判定。
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            month=$(TZ=Asia/Tokyo date +%Y-%m)
+            previous=$(git show HEAD:docs/feed.js)
+            if grep -qF "\"verifiedMonth\": \"$month\"" docs/feed.js && grep -qF '"notices":' docs/feed.js &&
+               ! grep -qF "\"verifiedMonth\": \"$month\"" <<< "$previous"; then
+              echo "snapshot=$(base64 -w0 docs/feed.js)" >> "$GITHUB_OUTPUT"
+              echo "original=$(git rev-parse HEAD:docs/feed.js)" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && curl -fsSL "$SITE/feed.js" -o "$RUNNER_TEMP/last.js" && cmp -s "$RUNNER_TEMP/last.js" docs/feed.js; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          path: docs
+  snapshot:
+    needs: [build, deploy]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.deploy.result == 'success' || needs.build.outputs.changed == 'false') &&
+      github.event_name == 'schedule' && github.ref == 'refs/heads/main' && needs.build.outputs.snapshot != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Save the monthly fallback listing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LISTING: ${{ needs.build.outputs.snapshot }}
+          ORIGINAL: ${{ needs.build.outputs.original }}
+        run: |
+          node -e 'const file = Buffer.from(process.env.LISTING, "base64").toString();
+            const data = JSON.parse(file.slice(11, -2));
+            if (file !== "var feed = " + JSON.stringify(data, null, 2) + ";\n" || !Array.isArray(data.notices)) process.exit(1)'
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/docs/feed.js" \
+            -f message=Update -f branch=main -f sha="$ORIGINAL" -f content="$LISTING" --silent
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
